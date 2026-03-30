@@ -83,6 +83,11 @@ class StockApiTests(unittest.TestCase):
         self.assertIn("moving_average_7d", payload["data"][0])
         self.assertIn("high_52_week", payload["data"][0])
 
+    def test_company_name_alias_is_accepted(self) -> None:
+        status, payload = self.request_json("/summary/HDFC%20Bank")
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["symbol"], "HDFCBANK")
+
     def test_insights_endpoint_returns_gainers_and_losers(self) -> None:
         status, payload = self.request_json("/insights?days=30")
         self.assertEqual(status, 200)

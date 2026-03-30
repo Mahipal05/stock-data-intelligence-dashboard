@@ -13,6 +13,10 @@ class StockNotFoundError(Exception):
     """Raised when a symbol does not exist in the dataset."""
 
 
+def _normalize_lookup_value(value: str) -> str:
+    return "".join(character for character in str(value).upper() if character.isalnum())
+
+
 class StockRepository:
     @staticmethod
     @lru_cache(maxsize=1)
@@ -29,8 +33,23 @@ class StockRepository:
         companies = self._company_lookup().copy()
         return companies.to_dict(orient="records")
 
+    def _resolve_symbol(self, symbol_or_name: str) -> str:
+        lookup_key = _normalize_lookup_value(symbol_or_name)
+        companies = self._company_lookup().copy()
+        companies["symbol_key"] = companies["symbol"].map(_normalize_lookup_value)
+        companies["name_key"] = companies["name"].map(_normalize_lookup_value)
+
+        matches = companies.loc[
+            companies["symbol_key"].eq(lookup_key) | companies["name_key"].eq(lookup_key),
+            "symbol",
+        ]
+        if matches.empty:
+            raise StockNotFoundError(f"Unknown stock identifier: {symbol_or_name}")
+
+        return str(matches.iloc[0])
+
     def _load_symbol_history(self, symbol: str) -> pd.DataFrame:
-        normalized = symbol.upper()
+        normalized = self._resolve_symbol(symbol)
         frame = self._stock_lookup()
         frame = frame.loc[frame["symbol"].eq(normalized)].copy()
 
@@ -99,8 +118,10 @@ class StockRepository:
         }
 
     def compare_symbols(self, symbol1: str, symbol2: str, days: int = 30) -> dict:
-        first = self._load_symbol_history(symbol1).tail(days).copy()
-        second = self._load_symbol_history(symbol2).tail(days).copy()
+        resolved_symbol1 = self._resolve_symbol(symbol1)
+        resolved_symbol2 = self._resolve_symbol(symbol2)
+        first = self._load_symbol_history(resolved_symbol1).tail(days).copy()
+        second = self._load_symbol_history(resolved_symbol2).tail(days).copy()
 
         merged = first.merge(
             second,
@@ -119,29 +140,29 @@ class StockRepository:
         correlation = merged["daily_return_first"].corr(merged["daily_return_second"])
 
         if performance_first > performance_second:
-            outperformer = symbol1.upper()
+            outperformer = resolved_symbol1
         elif performance_second > performance_first:
-            outperformer = symbol2.upper()
+            outperformer = resolved_symbol2
         else:
             outperformer = "TIE"
 
         return {
-            "symbol1": symbol1.upper(),
-            "symbol2": symbol2.upper(),
+            "symbol1": resolved_symbol1,
+            "symbol2": resolved_symbol2,
             "days": len(merged),
             "correlation": round(float(correlation if pd.notna(correlation) else 0.0), 4),
             "outperformer": outperformer,
             "performance": {
-                symbol1.upper(): round(float(performance_first), 2),
-                symbol2.upper(): round(float(performance_second), 2),
+                resolved_symbol1: round(float(performance_first), 2),
+                resolved_symbol2: round(float(performance_second), 2),
             },
             "series": [
                 {
                     "date": row["date"].strftime("%Y-%m-%d"),
-                    symbol1.upper(): round(float(row["close_first"]), 2),
-                    symbol2.upper(): round(float(row["close_second"]), 2),
-                    f"{symbol1.upper()}_indexed": round(float(row["index_first"]), 2),
-                    f"{symbol2.upper()}_indexed": round(float(row["index_second"]), 2),
+                    resolved_symbol1: round(float(row["close_first"]), 2),
+                    resolved_symbol2: round(float(row["close_second"]), 2),
+                    f"{resolved_symbol1}_indexed": round(float(row["index_first"]), 2),
+                    f"{resolved_symbol2}_indexed": round(float(row["index_second"]), 2),
                 }
                 for _, row in merged.iterrows()
             ],
@@ -180,6 +201,7 @@ class StockRepository:
 
     def forecast(self, symbol: str, history_days: int = 60, horizon: int = 7) -> dict:
         history = self._load_symbol_history(symbol).tail(history_days).copy()
+        resolved_symbol = str(history.iloc[-1]["symbol"])
         x_axis = np.arange(len(history))
         slope, intercept = np.polyfit(x_axis, history["close"].to_numpy(), deg=1)
 
@@ -189,7 +211,7 @@ class StockRepository:
         future_dates = pd.bdate_range(start=start_date, periods=horizon)
 
         return {
-            "symbol": symbol.upper(),
+            "symbol": resolved_symbol,
             "history_days": len(history),
             "horizon": horizon,
             "series": [
