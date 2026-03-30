@@ -1,0 +1,7 @@
+symbol,name,sector,latest_close,latest_daily_return,volatility_score,sentiment_index,latest_trend_score
+HDFCBANK,HDFC Bank,Banking,2065.62,2.4,25.77,48.14,0.2
+ICICIBANK,ICICI Bank,Banking,938.12,0.04,23.13,47.34,-3.52
+INFY,Infosys Ltd,IT Services,942.89,-0.09,29.68,67.23,3.61
+RELIANCE,Reliance Industries,Energy & Retail,2986.72,2.36,25.86,54.3,-4.74
+SBIN,State Bank of India,Banking,1014.56,0.02,26.02,64.0,1.79
+TCS,Tata Consultancy Services,IT Services,6545.78,-1.43,27.58,57.04,5.1

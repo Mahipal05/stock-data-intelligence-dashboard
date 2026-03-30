@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Data Intelligence Dashboard</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="page-shell">
+        <aside class="sidebar panel">
+            <div class="sidebar-header">
+                <p class="eyebrow">Jarnox Internship Assignment</p>
+                <h1>Stock Data Intelligence Dashboard</h1>
+                <p class="sidebar-copy">Cleaned market data, benchmark metrics, and a lightweight stock explorer built with FastAPI and vanilla JavaScript.</p>
+            </div>
+
+            <div class="control-block">
+                <label for="comparisonSymbol">Compare against</label>
+                <select id="comparisonSymbol">
+                    <option value="">No comparison</option>
+                </select>
+            </div>
+
+            <div class="control-block">
+                <span>Window</span>
+                <div class="pill-group" id="rangeButtons">
+                    <button type="button" class="pill is-active" data-days="30">30D</button>
+                    <button type="button" class="pill" data-days="90">90D</button>
+                    <button type="button" class="pill" data-days="180">180D</button>
+                </div>
+            </div>
+
+            <div class="control-block toggle-row">
+                <span>Show forecast</span>
+                <label class="switch">
+                    <input type="checkbox" id="forecastToggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div id="companyList" class="company-list"></div>
+        </aside>
+
+        <main class="dashboard">
+            <section class="hero panel">
+                <div>
+                    <p class="eyebrow">Overview</p>
+                    <h2 id="heroTitle">Loading company...</h2>
+                    <p id="heroSubtitle" class="hero-subtitle">Preparing the latest cleaned dataset.</p>
+                </div>
+                <div class="hero-stats" id="summaryCards"></div>
+            </section>
+
+            <section class="chart-panel panel">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Price History</p>
+                        <h3 id="chartTitle">Closing Price Trend</h3>
+                    </div>
+                    <div class="legend" id="chartLegend"></div>
+                </div>
+                <div class="chart-shell">
+                    <svg id="priceChart" viewBox="0 0 960 420" preserveAspectRatio="none" aria-label="Stock price chart"></svg>
+                </div>
+                <div class="chart-footnotes" id="chartFootnotes"></div>
+            </section>
+
+            <section class="insights-grid">
+                <article class="panel insight-card">
+                    <div class="section-head">
+                        <div>
+                            <p class="eyebrow">Comparison</p>
+                            <h3>Relative Performance</h3>
+                        </div>
+                    </div>
+                    <div id="comparisonSummary" class="comparison-summary">
+                        Select a second stock to compare normalized performance and correlation.
+                    </div>
+                </article>
+
+                <article class="panel insight-card">
+                    <div class="section-head">
+                        <div>
+                            <p class="eyebrow">Market Pulse</p>
+                            <h3>Top Gainers & Losers</h3>
+                        </div>
+                    </div>
+                    <div class="market-columns">
+                        <div>
+                            <h4>Top Gainers</h4>
+                            <div id="topGainers" class="market-list"></div>
+                        </div>
+                        <div>
+                            <h4>Top Losers</h4>
+                            <div id="topLosers" class="market-list"></div>
+                        </div>
+                    </div>
+                </article>
+            </section>
+        </main>
+    </div>
+
+    <script src="/static/dashboard.js" defer></script>
+</body>
+</html>
